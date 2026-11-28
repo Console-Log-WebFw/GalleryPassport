@@ -8,6 +8,5 @@ export const LEVELS = [
   { name: "Master", minVisits: 3 },   
 ];
 
-/* 방문 수로 레벨 이름 구하기 */
 export const getLevel = (visitCount) =>
   [...LEVELS].reverse().find((l) => visitCount >= l.minVisits).name;
