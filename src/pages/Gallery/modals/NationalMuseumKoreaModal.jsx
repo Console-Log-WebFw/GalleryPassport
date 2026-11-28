@@ -14,7 +14,7 @@ const NationalMuseumKoreaModal = ({ artwork, onClose, onPrev, onNext }) => {
 
   const info = [artwork.artist, artwork.year, artwork.medium].filter(Boolean); // 작가 · 시대 · 재질 한 줄
 
-  /* createPortal: 갤러리 안이 아니라 body 맨 위에 띄움 */
+  /* [LLM 사용] createPortal: 갤러리 안이 아니라 body 맨 위에 띄움 */
   return createPortal(
     <div className="nmk-modal-backdrop" onClick={onClose}>
       {/* 안쪽 클릭은 배경 클릭(닫기)으로 전달되지 않게 막음 */}

@@ -6,6 +6,7 @@ import HomePage from "./pages/Home/HomePage";
 import GalleryPage from "./pages/Gallery/GalleryPage";
 import PassportPage from "./pages/Passport/PassportPage";
 
+/* [LLM 사용] :roomId? 는 뒤에 방 번호가 있어도 없어도 되는 선택 주소 */
 const App = () => (
   <Routes>
     <Route element={<Layout />}>
