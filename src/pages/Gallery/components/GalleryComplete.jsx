@@ -6,6 +6,8 @@ import confetti from "canvas-confetti";
 import useEscapeKey from "../../../hooks/useEscapeKey";
 import "./GalleryComplete.css";
 
+/* [LLM 사용] canvas-confetti 색종이·불꽃 연출 (requestAnimationFrame, setInterval 사용) */
+
 const COLORS = ["#f6d365", "#e8c25a", "#ffffff", "#ff7eb3", "#7afcff", "#b388ff", "#ff9a3c"];
 const STREAM_MS = 2600; // 양옆에서 색종이를 계속 뿜는 시간
 const FIREWORK_MS = 4200; // 불꽃이 터지는 시간
@@ -17,27 +19,24 @@ const GalleryComplete = ({ museum, total, hasPassport, onClose }) => {
   useEffect(() => {
     const fire = confetti.create(canvasRef.current, { resize: true, useWorker: false } /* 워커는 canvas 를 한 번만 넘길 수 있어 StrictMode 이중 실행에서 오류 */);
     const opts = { colors: COLORS, disableForReducedMotion: true };
-    const timers = [];
     let frame;
 
     /* 1) 처음: 양쪽 아래에서 대포처럼 + 가운데 금색 별 폭발 */
     fire({ ...opts, particleCount: 120, angle: 60, spread: 70, startVelocity: 70, origin: { x: 0, y: 0.95 } });
     fire({ ...opts, particleCount: 120, angle: 120, spread: 70, startVelocity: 70, origin: { x: 1, y: 0.95 } });
-    timers.push(
-      setTimeout(() => {
-        fire({
-          ...opts,
-          particleCount: 80,
-          spread: 360,
-          startVelocity: 35,
-          gravity: 0.6,
-          scalar: 1.4,
-          shapes: ["star"],
-          colors: ["#ffd700", "#f6d365", "#fff3b0"],
-          origin: { x: 0.5, y: 0.42 },
-        });
-      }, 350),
-    );
+    const timer = setTimeout(() => {
+      fire({
+        ...opts,
+        particleCount: 80,
+        spread: 360,
+        startVelocity: 35,
+        gravity: 0.6,
+        scalar: 1.4,
+        shapes: ["star"],
+        colors: ["#ffd700", "#f6d365", "#fff3b0"],
+        origin: { x: 0.5, y: 0.42 },
+      });
+    }, 350);
 
     /* 2) 2.6초 동안 양옆에서 계속 흩뿌림 */
     const streamEnd = Date.now() + STREAM_MS;
@@ -68,7 +67,7 @@ const GalleryComplete = ({ museum, total, hasPassport, onClose }) => {
     return () => {
       cancelAnimationFrame(frame);
       clearInterval(interval);
-      timers.forEach(clearTimeout);
+      clearTimeout(timer);
       fire.reset();
     };
   }, []);
