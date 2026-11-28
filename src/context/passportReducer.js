@@ -20,17 +20,6 @@ export const passportReducer = (state, action) => {
         },
       };
 
-    /* 방문 기록 추가: 같은 박물관은 한 번만 (갤러리를 다 돌아봤을 때 호출) */
-    case "ADD_VISIT":
-      if (state.visits.some((v) => v.museumId === action.museumId)) return state;
-      return {
-        ...state,
-        visits: [
-          ...state.visits,
-          { museumId: action.museumId, date: new Date().toISOString() },
-        ],
-      };
-
     /* 작품 관람 기록: 여권을 발급받은 뒤에 본 작품만 기록하고,
        그 박물관의 작품(total개)을 모두 봤으면 도장(방문 기록)을 한 번 찍음 */
     case "VIEW_ARTWORK": {

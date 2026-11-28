@@ -13,6 +13,7 @@ import StampCard from "./components/StampCard";
 import StampArt from "./components/StampArt";
 import "./PassportPage.css";
 
+/* [LLM 사용] SVG 필터(feTurbulence)로 도장 가장자리를 거칠게 만듦 */
 /* 도장 가장자리를 손으로 찍은 듯 살짝 거칠게 만드는 효과 (StampCard.css 에서 id로 불러 씀) */
 const StampFilter = () => (
   <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
@@ -37,6 +38,7 @@ const PassportPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  /* [LLM 사용] navigate 의 state 로 받은 도장을 강조하고 scrollIntoView 로 화면에 보이게 함 */
   /*
    * 갤러리 "다 봤습니다" 창에서 넘어오면 (state.highlightStamp = 박물관 id) 그 도장을 잠시 강조하고 화면에 보이게 스크롤
    * - 새로고침·뒤로가기로 다시 강조되지 않게 주소의 state 는 바로 지움
@@ -50,7 +52,7 @@ const PassportPage = () => {
     stamp?.scrollIntoView({ behavior: "smooth", block: "center" });
     const timer = setTimeout(() => setHighlightId(null), HIGHLIGHT_MS);
     return () => clearTimeout(timer);
-  }, [highlightId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [highlightId]);
 
   /* 이전 화면이 있으면 그쪽으로, 주소를 바로 열어서 들어왔으면 홈으로 */
   const goBack = () => (location.key !== "default" ? navigate(-1) : navigate("/"));
