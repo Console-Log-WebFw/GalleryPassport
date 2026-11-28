@@ -38,6 +38,7 @@ const doorRect = (a, b, dir) => {
   return { x: (left + right) / 2 - DOOR / 2, y: y - 2, w: DOOR, h: GAP * 2 + 4 };
 };
 
+/* [LLM 사용] ?? 로 각도를 못 찾으면 0도를 기본값으로 사용 */
 /* 현재 위치 점 + 바라보는 방향 부채꼴 */
 const MyPosition = ({ room, facing }) => {
   const r = rectOf(room);

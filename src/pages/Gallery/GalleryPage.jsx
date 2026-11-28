@@ -154,6 +154,7 @@ const GalleryPage = () => {
           onSelect={(next) => goToRoom(next)}
         />
 
+        {/* [LLM 사용] 아이콘을 SVG 로 직접 그림 */}
         {/* 왼쪽 아래 떠 있는 뒤로가기 - 방 클릭 처리(GalleryRoom)와 겹치지 않게 방 바깥에 둠 */}
         <Link to="/gallery" className="gallery-back-fab" aria-label="갤러리 목록으로">
           <svg viewBox="0 0 24 24" aria-hidden="true">

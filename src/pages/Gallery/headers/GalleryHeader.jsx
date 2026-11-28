@@ -2,6 +2,8 @@
 
 import "./GalleryHeader.css";
 
+/* [LLM 사용] 아이콘(눈, 화살표)을 SVG 로 직접 그림 */
+
 /*
  * className: 박물관별 헤더 파일에서 "gallery-header--{id}" 를 넘겨 디자인을 따로 입힘
  * viewedCount / total: 이 박물관에서 본 작품 수 / 전체 작품 수

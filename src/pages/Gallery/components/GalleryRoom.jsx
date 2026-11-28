@@ -1,5 +1,5 @@
 /* GalleryRoom.jsx: 전시실 하나 - room-gallery 3D 방(작품 벽 + 옆 방으로 가는 문 벽) + 작품 클릭 시 상세 모달 */
-/* [LLM 사용] room-gallery 3D 방 연동, DOM 직접 조작(querySelector, MutationObserver, ResizeObserver, requestAnimationFrame) */
+/* [LLM 사용] room-gallery 3D 방 연동, DOM 직접 조작(querySelector, MutationObserver, ResizeObserver, requestAnimationFrame), ?? 로 값이 없으면 기본값 사용 */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RoomGallery } from "room-gallery"; // default import는 Vite에서 객체로 들어와서 이름으로 가져옴
@@ -425,6 +425,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor = f => f, onFaci
         settings={settings}
       />
 
+      {/* [LLM 사용] 화살표 아이콘을 SVG 로 직접 그림 */}
       {/* 왼쪽/오른쪽 벽으로 돌기 - 어느 벽에서든 양쪽 모두 보임 */}
       <button
         type="button"

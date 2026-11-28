@@ -38,7 +38,7 @@ const PassportPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  /* [LLM 사용] navigate 의 state 로 받은 도장을 강조하고 scrollIntoView 로 화면에 보이게 함 */
+  /* [LLM 사용] navigate 의 state 로 받은 도장을 강조하고 scrollIntoView 로 화면에 보이게 함 (?? 로 값이 없으면 null) */
   /*
    * 갤러리 "다 봤습니다" 창에서 넘어오면 (state.highlightStamp = 박물관 id) 그 도장을 잠시 강조하고 화면에 보이게 스크롤
    * - 새로고침·뒤로가기로 다시 강조되지 않게 주소의 state 는 바로 지움
