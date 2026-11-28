@@ -11,7 +11,7 @@ const PassportForm = () => {
   const [photo, setPhoto] = useState(""); // 읽어 온 사진(문자열로 바꾼 것)
   const [error, setError] = useState("");
 
-  /* 사진을 고르면 크기를 확인하고, 문자열로 읽어서 미리보기에 보여줌 */
+  /* [LLM 사용] FileReader: 사진을 고르면 크기를 확인하고, 문자열로 읽어서 미리보기에 보여줌 */
   const handlePhoto = (e) => {
     const file = e.target.files[0];
     if (!file) return;

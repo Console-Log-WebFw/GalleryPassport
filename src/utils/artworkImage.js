@@ -2,7 +2,7 @@
 
 import placeholder from "../assets/images/artworks/placeholder.svg";
 
-/* artworks 폴더 안의 이미지를 전부 미리 찾아둠 - 키 예시: "../assets/images/artworks/louvre/mona-lisa.jpg" */
+/* [LLM 사용] import.meta.glob: artworks 폴더 안의 이미지를 전부 미리 찾아둠 - 키 예시: "../assets/images/artworks/louvre/mona-lisa.jpg" */
 const images = import.meta.glob(
   "../assets/images/artworks/**/*.{png,jpg,jpeg,webp}",
   { eager: true, import: "default" },
