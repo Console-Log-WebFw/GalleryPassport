@@ -10,6 +10,6 @@ npm run build   # 배포용 빌드 확인
 ```
 
 ## 스택
-React 18 · Vite · React Router · Tailwind CSS + daisyUI · framer-motion · react-globe.gl · room-gallery · canvas-confetti · html-to-image
+React 18 · Vite · React Router · Tailwind CSS + daisyUI · react-globe.gl · room-gallery · canvas-confetti
 
 > `room-gallery`가 React 18까지만 지원해서 React는 18로 고정했습니다. 19로 올리지 마세요.
