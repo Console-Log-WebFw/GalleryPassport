@@ -1,6 +1,7 @@
 /* StampArt.jsx: 도장 안에 들어가는 박물관 건물 선 그림 (색은 부모의 글자색을 따라감) */
 
-/* 박물관 id별 그림. 갤러리 id(national-museum-korea)와 예전 id(nmk) 둘 다 받음 */
+/* [LLM 사용] 박물관 건물을 SVG 선으로 직접 그림 */
+/* 박물관 id별 그림 */
 const ART = {
   louvre: (
     <>
@@ -42,7 +43,6 @@ const ART = {
     </>
   ),
 };
-ART.nmk = ART["national-museum-korea"];
 
 /* museumId: 박물관 id / className: 크기·색 지정용 */
 const StampArt = ({ museumId, className = "" }) => (
