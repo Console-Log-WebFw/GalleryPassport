@@ -1,6 +1,7 @@
 /* GalleryRoom.jsx: 전시실 하나 - room-gallery 3D 방(작품 벽 + 옆 방으로 가는 문 벽) + 작품 클릭 시 상세 모달 */
+/* [LLM 사용] room-gallery 3D 방 연동, DOM 직접 조작(querySelector, MutationObserver, ResizeObserver, requestAnimationFrame) */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RoomGallery } from "room-gallery"; // default import는 Vite에서 객체로 들어와서 이름으로 가져옴
 import "room-gallery/build/RoomGallery.css";
 import { getArtworkImage } from "../../../utils/artworkImage";
@@ -54,10 +55,11 @@ const turnDegrees = (fromY, toY, dir) => {
  * onDoor(room, dir): 문 클릭 / onFacingChange(dir): 바라보는 벽 방향이 바뀔 때 (미니맵 표시용)
  * onView(artworkId): 작품 상세를 열었을 때 (본 작품 수 세기용 - 여권이 없어도 이번 관람 동안 셈)
  */
-const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange, onView }) => {
+const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor = f => f, onFacingChange = f => f, onView = f => f }) => {
   const roomRef = useRef(null); // room-gallery 조작용 (getCurrentItem 등)
   const wrapRef = useRef(null);
   const [modalIndex, setModalIndex] = useState(null); // 모달에 보여줄 작품 번호 (null = 닫힘)
+  const closeModal = useCallback(() => setModalIndex(null), []);
   const { artworks } = room;
   const { viewArtwork } = usePassport(); // 작품을 열 때마다 여권에 기록 (다 보면 도장)
   const Door = getGalleryDoor(museum.id);
@@ -69,17 +71,31 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
   /* 처음 바라볼 벽: 다른 방에서 왔으면 들어온 문(이전 방으로 가는 문), 그런 문이 없으면 진행 방향 벽, 아니면 정면(0)
      - 방이 바뀌면 key로 새로 만들어지므로 처음 한 번만 계산 */
   const [startIndex] = useState(() => {
-    let index = fromRoomId
+    const doorIndex = fromRoomId
       ? walls.findIndex((wall) => wall.type === "door" && wall.door.id === fromRoomId)
       : -1;
-    if (index < 0 && facing) index = walls.findIndex((wall) => wall.dir === facing);
-    return Math.max(index, 0);
+    const facingIndex = facing ? walls.findIndex((wall) => wall.dir === facing) : -1;
+    return Math.max(doorIndex >= 0 ? doorIndex : facingIndex, 0);
   });
 
-  /* 처음 벽으로 돌아서는 동안 방을 숨기고 회전 애니메이션을 끔(is-snapping) → 처음부터 그 벽을 바라보는 것처럼 보임
-     - .gallery-room 의 다른 클래스(zoom-btn-off 등)는 classList 로 붙이므로, React 가 className 을 다시 쓰지 않게 처음 값으로 고정 */
-  const [roomClassName] = useState("gallery-room" + (startIndex > 0 ? " is-snapping" : ""));
+  /* 방 바깥 div 에 붙는 클래스들 (상태로 관리)
+     - snapping: 처음 벽으로 돌아서는 동안 방을 숨기고 회전 애니메이션을 끔(is-snapping) → 처음부터 그 벽을 바라보는 것처럼 보임 */
+  const [snapping, setSnapping] = useState(startIndex > 0);
+  const [zoomBtnOff, setZoomBtnOff] = useState(false); // 정면이 작품이 아니라서 돋보기를 숨김
+  const [zoomBtnSide, setZoomBtnSide] = useState(false); // 돋보기를 그림 위가 아니라 옆에 붙임
+  const [zoomTracking, setZoomTracking] = useState(false); // 확대/축소 애니메이션 중
 
+  const roomClassName = [
+    "gallery-room",
+    snapping && "is-snapping",
+    zoomBtnOff && "zoom-btn-off",
+    zoomBtnSide && "zoom-btn-side",
+    zoomTracking && "is-zoom-tracking",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  /* [LLM 사용] 3D 방 안의 요소를 querySelector 로 찾아 돋보기 버튼 위치 계산 */
   /*
    * 돋보기 버튼(확대 .room-zoom-btn / 축소 .room-exit-btn)을 정면 그림 바로 위에 둠 - 기본은 그림 위에 겹쳐 뜸
    * 두 버튼 모두 --room-button-zoom-position 을 top 으로 쓰므로 이 변수를 .gallery-room 에 지정
@@ -101,7 +117,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
 
     const top = imageTop - btn.offsetHeight - ZOOM_BUTTON_GAP;
     const side = top < 8; // 화면이 낮아 그림 위에 자리가 없으면 그림 오른쪽 위 옆에 붙임
-    wrap.classList.toggle("zoom-btn-side", side);
+    setZoomBtnSide(side);
     wrap.style.setProperty(
       "--room-button-zoom-position",
       `${side ? Math.max(8, imageTop) : top}px`,
@@ -112,6 +128,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
     if (!zoomTrackRef.current.until) fitZoomScale(btn.offsetHeight);
   };
 
+  /* [LLM 사용] 돋보기 확대 배율·위치 계산 (getBoundingClientRect, transform 행렬) */
   /*
    * 돋보기 확대를 정면 그림 크기에 맞춤: 그림(액자 포함)이 화면(.room-body)의 남는 자리에 꽉 차고 가운데 오도록
    * - 확대 배율 Z: 남는 자리(위: 돋보기 자리, 좌우: 화살표 자리, 아래: 작은 여백) ÷ 배율 1 기준 그림 크기
@@ -170,6 +187,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
   const placeZoomRef = useRef(placeZoomButton);
   placeZoomRef.current = placeZoomButton;
 
+  /* [LLM 사용] requestAnimationFrame 으로 확대·축소 중 매 프레임 위치 갱신 */
   /*
    * 확대/축소하는 동안(약 2초) 매 프레임 그림 위치를 재서 버튼이 그림과 같이 부드럽게 움직이게 함
    * - 확대 ↔ 축소 버튼이 서로 바뀌어 그려져도 위치는 계속 이어짐
@@ -179,14 +197,14 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
   const stopZoomTracking = () => {
     cancelAnimationFrame(zoomTrackRef.current.frame);
     zoomTrackRef.current.until = 0;
-    wrapRef.current?.classList.remove("is-zoom-tracking");
+    setZoomTracking(false);
     placeZoomRef.current();
   };
   const startZoomTracking = () => {
     const track = zoomTrackRef.current;
     cancelAnimationFrame(track.frame);
     track.until = performance.now() + 3000;
-    wrapRef.current?.classList.add("is-zoom-tracking");
+    setZoomTracking(true);
     const step = () => {
       placeZoomRef.current();
       if (performance.now() < track.until) track.frame = requestAnimationFrame(step);
@@ -200,7 +218,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
   const syncZoomButtonVisible = () => {
     const wall = walls[roomRef.current?.getCurrentItem()?.index ?? 0];
     const off = wall?.type !== "artwork";
-    wrapRef.current?.classList.toggle("zoom-btn-off", off);
+    setZoomBtnOff(off);
     if (off && wrapRef.current?.querySelector(".room-gallery.room-zoom")) {
       roomRef.current?.setZoom(false);
     }
@@ -243,7 +261,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
 
   /* 바라보는 벽 방향을 미니맵에 알림 - 클릭·방향키 직후 room-gallery가 다시 그려진 뒤 읽음 */
   const syncFacing = () =>
-    setTimeout(() => onFacingChange?.(getCurrentWall()?.dir ?? "n"), 50);
+    setTimeout(() => onFacingChange(getCurrentWall()?.dir ?? "n"), 50);
 
   /*
    * 정면 벽 클릭: 작품 그림 → 상세 모달, 문 → 옆 방으로 이동
@@ -280,6 +298,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
   const turnDirRef = useRef(0); // 다음 이동의 방향 (화살표·방향키가 정함)
   const arenaRef = useRef({ y: 0, deg: 0 }); // 지금 바라보는 벽 방향, 누적 회전 각도
 
+  /* [LLM 사용] MutationObserver 로 room-gallery 의 클래스·스타일 변화를 감시 */
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
@@ -317,6 +336,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
     return () => observer.disconnect();
   }, []);
 
+  /* [LLM 사용] 라이브러리에 벽 이동 함수가 없어 번호 버튼을 코드로 눌러 이동 */
   /* 화살표·방향키: 옆 벽으로 (처음과 끝이 이어짐) - 특정 벽으로 가는 함수가 없어 번호 버튼을 대신 누름 */
   const turn = (dir) => {
     const current = roomRef.current?.getCurrentItem()?.index ?? 0;
@@ -334,7 +354,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  });
+  }, [modalIndex]);
 
   /* 처음 벽(startIndex)으로 돌아섬 - 특정 벽으로 가는 함수가 없어 번호 버튼을 대신 누름 (숨긴 채 애니메이션 없이) */
   useEffect(() => {
@@ -349,7 +369,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
       /* 돌아선 화면이 그려진 다음 프레임에 다시 보이게 + 돋보기 위치 맞춤 */
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
-          wrapRef.current?.classList.remove("is-snapping");
+          setSnapping(false);
           syncZoomButtonRef.current();
           placeZoomRef.current();
         });
@@ -371,6 +391,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
       placeZoomRef.current();
     }
   };
+  /* [LLM 사용] ResizeObserver 로 창 크기가 바뀌면 돋보기 위치 다시 계산 */
   useEffect(() => {
     const observer = new ResizeObserver(() => placeZoomRef.current());
     observer.observe(wrapRef.current);
@@ -386,8 +407,8 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
     const artwork = modalIndex !== null ? artworks[modalIndex] : null;
     if (!artwork) return;
     viewArtwork(museum, artwork.id);
-    onView?.(artwork.id);
-  }, [modalIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+    onView(artwork.id);
+  }, [modalIndex]);
 
   return (
     <div
@@ -429,7 +450,7 @@ const GalleryRoom = ({ museum, room, facing, fromRoomId, onDoor, onFacingChange,
       {modalIndex !== null && (
         <Modal
           artwork={artworks[modalIndex]}
-          onClose={() => setModalIndex(null)}
+          onClose={closeModal}
           onPrev={() => moveModal(-1)}
           onNext={() => moveModal(1)}
         />
