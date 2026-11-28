@@ -5,10 +5,13 @@ import Globe from "react-globe.gl";
 import homeMarkers from "../../../constants/homeMarkers";
 import globeImg from "../../../assets/images/home/GalleryPassport1.png";
 
+/* [LLM 사용] react-globe.gl 3D 지구본 연동 */
+
 const HEADER_HEIGHT = 64; // Header.css의 --header-height와 같은 값
 const GLOBE_ALTITUDE = 2.0; // 카메라 거리 (작을수록 지구본이 크게 보임)
 const HIDE_RATIO = 0.8; // 지구 가장자리까지 각도의 몇 %부터 마커를 숨길지 (작을수록 일찍 숨김)
 
+/* [LLM 사용] 카메라 시야각으로 지구본 크기 비율 계산 */
 /* 영역 높이 중 지구본이 차지하는 비율 (카메라 거리와 기본 시야각 50° 기준) */
 const SPHERE_RATIO =
   Math.tan(Math.asin(1 / (1 + GLOBE_ALTITUDE))) / Math.tan((25 * Math.PI) / 180);
@@ -19,6 +22,7 @@ const getSize = () => ({
   height: window.innerHeight - HEADER_HEIGHT,
 });
 
+/* [LLM 사용] DOM 으로 마커 요소를 직접 만듦 (react-globe.gl 이 DOM 요소를 받음) */
 /* 마커 요소 만들기: 마커 이미지 + 아래 이름표(국기 포함), 클릭하면 onClick 실행 */
 const createMarker = (museum, onClick) => {
   const box = document.createElement("div");
@@ -66,6 +70,7 @@ const createMarker = (museum, onClick) => {
   return box;
 };
 
+/* [LLM 사용] 구면 위 두 지점 사이 각도 계산 */
 /* 지구 위 두 지점(위도·경도) 사이의 각도(°) */
 const getAngle = (lat1, lng1, lat2, lng2) => {
   const rad = (deg) => (deg * Math.PI) / 180;
@@ -76,7 +81,7 @@ const getAngle = (lat1, lng1, lat2, lng2) => {
 };
 
 /* 지구본 컴포넌트: 크기 조절, 자동 회전, 마커 표시 */
-const GlobeView = ({ onSelect, paused = false }) => {
+const GlobeView = ({ onSelect = f => f, paused = false }) => {
   const [size, setSize] = useState(getSize());
   const globeRef = useRef();
 
@@ -107,7 +112,7 @@ const GlobeView = ({ onSelect, paused = false }) => {
       { lat: museum.lat, lng: museum.lng, altitude: GLOBE_ALTITUDE },
       1000,
     );
-    onSelect?.(museum);
+    onSelect(museum);
   };
 
   /* 카메라 중심에서 마커까지 각도가 한계를 넘으면 마커를 투명하게 (카메라가 움직일 때마다 호출됨) */

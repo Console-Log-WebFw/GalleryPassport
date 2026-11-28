@@ -12,7 +12,7 @@ const MuseumCard = ({ museumId, onClose }) => {
 
   const museum = getMuseum(museumId);
   const marker = homeMarkers.find((m) => m.id === museumId); // 카드 사진·국기 정보
-  if (!museum) return null;
+  if (!museum || !marker) return null;
 
   return (
     /* 바깥 어두운 배경: 누르면 닫힘 */
@@ -24,9 +24,9 @@ const MuseumCard = ({ museumId, onClose }) => {
         aria-label={museum.name}
         onClick={(e) => e.stopPropagation()}
         style={{
-          "--card-accent": marker?.theme?.accent, // 박물관마다 다른 색을 CSS 변수로 넘김
-          "--card-accent-hover": marker?.theme?.accentHover,
-          "--card-bg": marker?.theme?.bg,
+          "--card-accent": marker.theme.accent, // 박물관마다 다른 색을 CSS 변수로 넘김
+          "--card-accent-hover": marker.theme.accentHover,
+          "--card-bg": marker.theme.bg,
         }}
       >
         <button
@@ -40,16 +40,16 @@ const MuseumCard = ({ museumId, onClose }) => {
 
         {/* 왼쪽: 박물관 사진 + 위치 배지 */}
         <div className="museum-card-photo">
-          {marker?.modalImg && <img src={marker.modalImg} alt={museum.name} />}
+          {marker.modalImg && <img src={marker.modalImg} alt={museum.name} />}
           <span className="museum-card-badge">
-            {marker?.countryCode && (
+            {marker.countryCode && (
               <img
                 src={`https://flagcdn.com/w40/${marker.countryCode}.png`}
                 alt=""
                 className="museum-card-flag"
               />
             )}
-            {museum.city}, {marker?.country ?? museum.country}
+            {museum.city}, {marker.country}
           </span>
         </div>
 
@@ -62,7 +62,7 @@ const MuseumCard = ({ museumId, onClose }) => {
           </p>
 
           {/* 관련 사이트: 새 탭으로 열림 */}
-          {marker?.links?.length > 0 && (
+          {marker.links.length > 0 && (
             <div className="museum-card-links">
               {marker.links.map((link) => (
                 <a
@@ -79,7 +79,7 @@ const MuseumCard = ({ museumId, onClose }) => {
           )}
 
           <Link to={`/gallery/${museum.id}`} className="museum-card-visit">
-            {marker?.shortName ?? museum.name} 갤러리 입장하기 →
+            {marker.shortName} 갤러리 입장하기 →
           </Link>
         </div>
       </aside>

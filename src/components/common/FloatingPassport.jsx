@@ -1,6 +1,6 @@
 /* FloatingPassport.jsx: 플로팅 여권 - 화면 오른쪽 아래에 떠 있는 여권 버튼, 누르면 작은 여권(내 정보 + 방문 현황 + 스탬프)이 펼쳐져서 갤러리를 보면서 바로 확인 가능 */
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { usePassport } from "../../context/PassportContext";
 import { getLevel } from "../../constants/level";
@@ -17,7 +17,8 @@ const FloatingPassport = () => {
   const { passport, visits } = state;
   const { pathname } = useLocation();
 
-  useEscapeKey(() => setOpen(false)); // ESC 키로 접기
+  const close = useCallback(() => setOpen(false), []); // ESC 이벤트가 매번 다시 등록되지 않게 함수를 고정
+  useEscapeKey(close); // ESC 키로 접기
 
   /* 내 여권 페이지에서는 이미 큰 여권이 보이므로 숨김 */
   if (pathname === "/passport") return null;
