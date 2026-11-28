@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { getMuseum, getRoom } from "../../data/museums";
+import { getMuseum, getRoom, countArtworks } from "../../data/museums";
 import MuseumList from "./components/MuseumList";
 import GalleryRoom from "./components/GalleryRoom";
 import GalleryMinimap from "./components/GalleryMinimap";
@@ -14,10 +14,6 @@ import "./GalleryPage.css";
 
 const FADE_MS = 450; // 문을 지날 때 화면이 어두워지는 시간 (GalleryPage.css 와 맞춤)
 const HEADER_HIDE_MS = 800; // 전시관에 들어온 뒤 공통 헤더가 올라가기까지 시간
-
-/* 박물관 전체 작품 수 */
-const countArtworks = (museum) =>
-  museum ? museum.rooms.reduce((sum, room) => sum + room.artworks.length, 0) : 0;
 
 const GalleryPage = () => {
   const { museumId, roomId } = useParams();
@@ -34,6 +30,7 @@ const GalleryPage = () => {
   const museum = museumId ? getMuseum(museumId) : null;
   const room = museum ? getRoom(museum, roomId) : null; // roomId가 없거나 틀리면 첫 번째 방
 
+  /* [LLM 사용] navigate 의 state 로 다음 방에 진행 방향·이전 방을 전달 */
   /* 방 이동: 어두워짐 → 주소 변경 → 새 방에서 밝아짐 */
   const goToRoom = useCallback(
     (next, dir) => {
@@ -49,6 +46,9 @@ const GalleryPage = () => {
     [museum, room, navigate],
   );
 
+  /* "다 봤습니다" 연출 닫기 (ESC 이벤트가 매번 다시 등록되지 않게 함수를 고정) */
+  const closeCelebration = useCallback(() => setCelebrating(false), []);
+
   /*
    * 전시관 몰입 모드: 들어오고 잠시 뒤 공통 헤더(.header)가 위로 올라가고, 박물관 이름 줄의 토글 버튼으로 다시 내림
    * - 공통 헤더 파일(Header.jsx/css)은 건드리지 않고 <html> 클래스로만 조절 (스타일은 GalleryPage.css)
@@ -56,6 +56,7 @@ const GalleryPage = () => {
    * - 전시관을 떠나면 클래스를 지워 다른 페이지 헤더는 그대로
    */
   const inGallery = Boolean(museum);
+  /* [LLM 사용] classList 로 <html> 에 클래스를 붙여 공통 헤더를 숨김 */
   useEffect(() => {
     if (!inGallery) return;
     const { classList } = document.documentElement; // room-gallery 가 높이 변수를 <html> 에 달아서 같은 곳에 붙임
@@ -167,7 +168,7 @@ const GalleryPage = () => {
           museum={museum}
           total={total}
           hasPassport={Boolean(passportState.passport)}
-          onClose={() => setCelebrating(false)}
+          onClose={closeCelebration}
         />
       )}
     </section>

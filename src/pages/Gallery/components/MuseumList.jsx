@@ -1,7 +1,7 @@
 /* MuseumList.jsx: 박물관 선택 화면 - 카드(대표 이미지 + 이름 + 위치 + 소개 + 전시실/작품 수)를 누르면 해당 전시관으로 이동 */
 
 import { Link } from "react-router-dom";
-import { MUSEUMS } from "../../../data/museums";
+import { MUSEUMS, countArtworks } from "../../../data/museums";
 import { getArtworkImage } from "../../../utils/artworkImage";
 import homeMarkers from "../../../constants/homeMarkers";
 import iconImg from "../../../assets/icons/icon.png";
@@ -15,10 +15,6 @@ const getCardImage = (museum) =>
 /* 소개 글을 문단(빈 줄로 구분) 목록으로 */
 const getParagraphs = (text) =>
   (text || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-
-/* 전시 작품 수 (모든 방의 작품 합) */
-const countArtworks = (museum) =>
-  museum.rooms.reduce((sum, room) => sum + room.artworks.length, 0);
 
 /* 머리말 아래 요약: 박물관 수 · 작품 수 */
 const SUMMARY = [

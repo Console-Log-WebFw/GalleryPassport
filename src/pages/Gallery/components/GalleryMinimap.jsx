@@ -4,6 +4,8 @@ import { useState } from "react";
 import { getDoors } from "../../../utils/roomLayout";
 import "./GalleryMinimap.css";
 
+/* [LLM 사용] SVG 로 평면도를 직접 그림 (viewBox, rect, path) */
+
 const CELL = 56; // 격자 한 칸 크기 (px)
 const PAD = 10; // 평면도 바깥 여백
 const GAP = 3; // 방 사이 벽 두께의 절반
@@ -34,6 +36,21 @@ const doorRect = (a, b, dir) => {
   const right = Math.min(ra.x + ra.w, rb.x + rb.w);
   const y = dir === "s" ? ra.y + ra.h : rb.y + rb.h;
   return { x: (left + right) / 2 - DOOR / 2, y: y - 2, w: DOOR, h: GAP * 2 + 4 };
+};
+
+/* 현재 위치 점 + 바라보는 방향 부채꼴 */
+const MyPosition = ({ room, facing }) => {
+  const r = rectOf(room);
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2 - 6;
+  return (
+    <g transform={`translate(${cx} ${cy})`} aria-hidden="true">
+      <g className="gallery-minimap-view" style={{ transform: `rotate(${ANGLE[facing] ?? 0}deg)` }}>
+        <path d="M0 0 L-11 -18 A21 21 0 0 1 11 -18 Z" />
+      </g>
+      <circle className="gallery-minimap-me" r="4" />
+    </g>
+  );
 };
 
 const GalleryMinimap = ({ rooms, currentRoomId, facing = "n", onSelect }) => {
@@ -114,19 +131,7 @@ const GalleryMinimap = ({ rooms, currentRoomId, facing = "n", onSelect }) => {
           ))}
 
           {/* 현재 위치 + 바라보는 방향 */}
-          {current && (() => {
-            const r = rectOf(current);
-            const cx = r.x + r.w / 2;
-            const cy = r.y + r.h / 2 - 6;
-            return (
-              <g transform={`translate(${cx} ${cy})`} aria-hidden="true">
-                <g className="gallery-minimap-view" style={{ transform: `rotate(${ANGLE[facing] ?? 0}deg)` }}>
-                  <path d="M0 0 L-11 -18 A21 21 0 0 1 11 -18 Z" />
-                </g>
-                <circle className="gallery-minimap-me" r="4" />
-              </g>
-            );
-          })()}
+          {current && <MyPosition room={current} facing={facing} />}
         </svg>
       )}
     </nav>
